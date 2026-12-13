@@ -404,7 +404,7 @@
       if (OC.isVF(url)) {
         // Packshots Visiofactory déjà détourés (PNG) ; leur CDN interdit la lecture des pixels :
         // on recadre sur la zone de la monture mesurée sur leurs vues de face.
-        img.onload = () => { const w = img.naturalWidth, h = img.naturalHeight; resolve({ el: img, sx: w * 0.143, sy: h * 0.283, w: w * 0.714, h: h * 0.476 }); };
+        img.onload = () => { const w = img.naturalWidth, h = img.naturalHeight; resolve({ el: img, sx: w * 0.143, sy: h * 0.283, w: w * 0.714, h: h * 0.476, blend: true }); };
         img.onerror = () => resolve(null);
         img.src = url;
         return;
@@ -443,9 +443,9 @@
   const T = { p: null, ci: 0, frame: null, stream: null, raf: 0, mode: null, pose: null, size: 1, lift: 0, drag: { x: 0, y: 0 }, lastTs: 0 };
   const FACE_SVG = `<svg class="face" viewBox="0 0 200 240" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M100 14c-46 0-72 34-72 86 0 62 34 120 72 120s72-58 72-120c0-52-26-86-72-86z" opacity=".55"/><path d="M100 26c-38 0-60 29-60 74 0 54 28 106 60 106s60-52 60-106c0-45-22-74-60-74z" opacity=".3"/><g stroke-width="1.6"><circle cx="70" cy="102" r="20"/><circle cx="130" cy="102" r="20"/><path d="M90 100c6-5 14-5 20 0M50 98l-18-4M150 98l18-4"/></g></svg>`;
 
-  OC.openTryOn = function (id, ci = 0) {
+  OC.openTryOn = function (id, ci = 0, si = 0) {
     const p = OC.byId(id) || P.find((x) => x.top && x.cat === "optique") || P[0];
-    T.p = p; T.ci = Math.min(ci, p.colors.length - 1);
+    T.p = p; T.ci = Math.min(ci, p.colors.length - 1); T.si = si || 0; resetSmooth();
     let m = $("#tryon");
     if (!m) { m = document.createElement("div"); m.className = "modal"; m.id = "tryon"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Essayage virtuel"); document.body.appendChild(m); }
     m.innerHTML = `<div class="modal-box">
@@ -470,6 +470,7 @@
             <div class="slider"><label for="to-size">Taille <span id="to-size-v">100 %</span></label><input type="range" id="to-size" min="80" max="125" value="100"></div>
             <div class="slider"><label for="to-lift">Hauteur <span id="to-lift-v">0</span></label><input type="range" id="to-lift" min="-30" max="30" value="0"></div>
           </div>
+          <div class="to-measure" id="to-measure"></div>
           <div class="pdp-actions"><a class="btn ghost" id="to-see" href="#">Voir la fiche</a><button class="btn" id="to-add">Ajouter</button></div>
           <p class="to-note">Rendu indicatif : la taille réelle et l'ajustage sont validés par nos opticiens en boutique.</p>
         </div>
@@ -490,6 +491,14 @@
     dragSetup($("#to-stage"));
   };
 
+  function measures() {
+    const el = $("#to-measure"); if (!el) return;
+    const mm = frameMM(), q = T.pose;
+    const parts = [];
+    if (mm) parts.push(`<span><b>${mm} mm</b>Largeur de la monture</span>`);
+    if (q && q.real && q.pd > 45 && q.pd < 80) parts.push(`<span><b>${Math.round(q.pd)} mm</b>Écart pupillaire estimé</span>`);
+    el.innerHTML = parts.join("") + (parts.length ? `<small>${mm ? "Monture affichée à sa taille réelle, mesurée grâce à votre iris." : ""} Mesures indicatives, confirmées par nos opticiens.</small>` : "");
+  }
   function renderSide() {
     const p = T.p, c = p.colors[T.ci];
     $("#to-brand").textContent = OC.brandLabel(p.b);
@@ -558,41 +567,95 @@
   }
 
   // Calcule position / taille / angle de la monture à partir des points du visage
+  // Pose de la monture à partir des 478 points du visage (dont l'iris).
+  // - Échelle réelle : le diamètre de l'iris humain est d'environ 11,7 mm ; il donne le nombre de pixels par mm.
+  // - Rotation de la tête : écart de profondeur entre les deux coins externes des yeux.
+  const IRIS_MM = 11.7;
   function poseFrom(l, w, h) {
     const P2 = (i) => ({ x: l[i].x * w, y: l[i].y * h, z: l[i].z * w });
-    const eyeL = mid(P2(33), P2(133)), eyeR = mid(P2(362), P2(263));
-    const tL = P2(127), tR = P2(356);
-    const center = mid(eyeL, eyeR);
-    const nose = P2(168);
-    const angle = Math.atan2(eyeR.y - eyeL.y, eyeR.x - eyeL.x);
-    const faceW = Math.hypot(tR.x - tL.x, tR.y - tL.y);
-    // Rotation horizontale (lacet) : écart entre les deux tempes et le nez
-    const yaw = ((Math.hypot(nose.x - tL.x, nose.y - tL.y) - Math.hypot(nose.x - tR.x, nose.y - tR.y)) / faceW);
-    return { x: center.x * 0.8 + nose.x * 0.2, y: center.y * 0.85 + nose.y * 0.15, w: faceW * 1.0, a: angle, yaw };
+    const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const hasIris = l.length > 477;
+    const pupL = hasIris ? P2(468) : mid(P2(33), P2(133)), pupR = hasIris ? P2(473) : mid(P2(362), P2(263));
+    const irisPx = hasIris ? (d(P2(469), P2(471)) + d(P2(474), P2(476))) / 2 : 0;
+    const cL = P2(33), cR = P2(263), tL = P2(127), tR = P2(356);
+    const faceW = d(tL, tR);
+    const pxmm = irisPx > 2 ? irisPx / IRIS_MM : faceW / 140;
+    const dx = Math.max(cR.x - cL.x, 1);
+    const turn = Math.max(-0.9, Math.min(0.9, (cR.z - cL.z) / dx)); // > 0 : côté gauche de l'image plus proche
+    return {
+      x: (pupL.x + pupR.x) / 2, y: (pupL.y + pupR.y) / 2,
+      a: Math.atan2(pupR.y - pupL.y, pupR.x - pupL.x),
+      pxmm, faceW, turn, pd: d(pupL, pupR) / pxmm, real: irisPx > 2,
+    };
   }
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
   function mapCover(pose, vw, vh, W, H, contain) {
     const s = contain ? Math.min(W / vw, H / vh) : Math.max(W / vw, H / vh);
     const ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
-    return { x: pose.x * s + ox, y: pose.y * s + oy, w: pose.w * s, a: pose.a, yaw: pose.yaw || 0 };
+    return { ...pose, x: pose.x * s + ox, y: pose.y * s + oy, pxmm: pose.pxmm * s, faceW: pose.faceW * s };
+  }
+
+  // Largeur réelle de la face de la monture (mm) : 2 verres + pont + tenons, depuis le calibre « 52-18 »
+  function frameMM() {
+    const c = T.p && T.p.colors[T.ci];
+    const z = c && c.sz && (c.sz[T.si] || c.sz[0]);
+    const m = z && String(z.c).match(/(\d{2})\s*[-x]\s*(\d{2})/);
+    return m ? 2 * +m[1] + +m[2] + 12 : 0;
   }
 
   function drawFrame(ctx, W, H, pose) {
     ctx.clearRect(0, 0, W, H);
-    if (!T.frame) return;
-    let q = pose || { x: W / 2, y: H * 0.42, w: Math.min(W, H) * 0.5, a: 0, yaw: 0 };
-    const fw = q.w * T.size, fh = fw * (T.frame.h / T.frame.w);
-    ctx.save();
-    ctx.translate(q.x + T.drag.x, q.y + T.drag.y + T.lift * (fw / 200));
-    ctx.rotate(q.a);
-    ctx.scale(1 - Math.min(Math.abs(q.yaw), 0.5) * 0.35, 1);
-    ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = fw * 0.02; ctx.shadowOffsetY = fw * 0.012;
     const F = T.frame;
-    if (F.sx !== undefined) ctx.drawImage(F.el, F.sx, F.sy, F.w, F.h, -fw / 2, -fh * 0.46, fw, fh);
-    else ctx.drawImage(F.el, -fw / 2, -fh * 0.46, fw, fh);
+    if (!F) return;
+    const q = pose || { x: W / 2, y: H * 0.42, pxmm: Math.min(W, H) / 260, faceW: Math.min(W, H) * 0.5, a: 0, turn: 0 };
+    // Largeur : taille réelle si le calibre est connu, sinon proportionnelle au visage
+    const mm = frameMM();
+    let fw = mm && q.pxmm ? mm * q.pxmm : q.faceW * 0.98;
+    if (q.faceW) fw = Math.max(q.faceW * 0.78, Math.min(fw, q.faceW * 1.22));
+    fw *= T.size;
+    const fh = fw * (F.h / F.w);
+    // Perspective : le côté le plus proche grandit, la face se resserre
+    const t = q.turn || 0, squeeze = 1 / Math.sqrt(1 + t * t * 0.9);
+    ctx.save();
+    ctx.translate(q.x + T.drag.x + t * fw * 0.06, q.y + T.drag.y + T.lift * (fw / 200));
+    ctx.rotate(q.a);
+    // Perspective dessinée bande par bande dans un calque, puis posée en une fois avec son ombre
+    const sx0 = F.sx || 0, sy0 = F.sy || 0, N = Math.abs(t) > 0.02 ? 28 : 1;
+    const W2 = fw * squeeze, kMax = 1 + 0.32 * Math.abs(t), LH = Math.ceil(fh * kMax) + 4;
+    const L = T._layer || (T._layer = document.createElement("canvas"));
+    L.width = Math.ceil(W2) + 4; L.height = LH;
+    const lx = L.getContext("2d"); lx.clearRect(0, 0, L.width, L.height);
+    const y0 = fh * 0.46 * kMax + 2; // ligne des pupilles dans le calque
+    for (let i = 0; i < N; i++) {
+      const u0 = i / N, u1 = (i + 1) / N, um = (u0 + u1) / 2;
+      const k = 1 + 0.32 * t * (0.5 - um) * 2; // facteur de profondeur de la bande
+      const xa = 2 + W2 * u0, xb = 2 + W2 * u1;
+      lx.drawImage(F.el, sx0 + F.w * u0, sy0, F.w / N, F.h, xa, y0 - fh * 0.46 * k, xb - xa + (N > 1 ? 0.5 : 0), fh * k);
+    }
+    // Ombre portée seulement pour les montures détourées (sinon le cadre de la photo apparaîtrait)
+    if (!F.blend) { ctx.shadowColor = "rgba(0,0,0,.24)"; ctx.shadowBlur = fw * 0.02; ctx.shadowOffsetY = fw * 0.012; }
+    ctx.drawImage(L, -W2 / 2 - 2, -y0);
     ctx.restore();
   }
+
+  // Filtre One Euro : supprime le tremblement sans créer de retard quand on bouge la tête
+  const OE = {};
+  function oneEuro(key, v, t, minCut = 1.2, beta = 0.02) {
+    const f = OE[key] || (OE[key] = { x: v, dx: 0, t });
+    const dt = Math.max((t - f.t) / 1000, 1 / 120); f.t = t;
+    const alpha = (c) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+    const dx = (v - f.x) / dt; f.dx += alpha(1) * (dx - f.dx);
+    const cut = minCut + beta * Math.abs(f.dx);
+    f.x += alpha(cut) * (v - f.x);
+    return f.x;
+  }
+  function smooth(p, t) {
+    const o = { ...p };
+    for (const [k, mc, b] of [["x", 1.5, 0.015], ["y", 1.5, 0.015], ["pxmm", 0.6, 0.002], ["faceW", 0.8, 0.005], ["a", 1.2, 0.3], ["turn", 1.2, 0.3]]) o[k] = oneEuro(k, p[k], t, mc, b);
+    return o;
+  }
+  function resetSmooth() { for (const k in OE) delete OE[k]; }
 
   function sizeCanvas() {
     const cv = $("#to-canvas"), st = $("#to-stage"); if (!cv || !st) return null;
@@ -620,10 +683,10 @@
       }
       if (target) {
         // Lissage pour un rendu stable
-        const k = 0.45, o = T.pose;
-        T.pose = o ? { x: o.x + (target.x - o.x) * k, y: o.y + (target.y - o.y) * k, w: o.w + (target.w - o.w) * k, a: o.a + (target.a - o.a) * k, yaw: o.yaw + (target.yaw - o.yaw) * k } : target;
+        T.pose = smooth(target, performance.now());
       }
       drawFrame(c.ctx, c.W, c.H, T.pose);
+      if (!T._m || performance.now() - T._m > 500) { T._m = performance.now(); measures(); }
       T.raf = requestAnimationFrame(tick);
     };
     tick();
@@ -633,6 +696,7 @@
     const img = $("#to-stage .photo"); const c = sizeCanvas(); if (!img || !c) return;
     const pose = T.pose ? mapCover(T.pose, img.naturalWidth, img.naturalHeight, c.W, c.H, true) : null;
     drawFrame(c.ctx, c.W, c.H, pose);
+    measures();
   }
 
   function dragSetup(stage) {
@@ -690,7 +754,7 @@
   document.addEventListener("click", (e) => {
     const t = e.target;
     const tr = t.closest("[data-try]");
-    if (tr) { e.preventDefault(); OC.openTryOn(tr.dataset.try === "" ? null : +tr.dataset.try, +(tr.dataset.ci || 0)); return; }
+    if (tr) { e.preventDefault(); OC.openTryOn(tr.dataset.try === "" ? null : +tr.dataset.try, +(tr.dataset.ci || 0), +(tr.dataset.si || 0)); return; }
     const fv = t.closest("[data-fav]"); if (fv) { e.preventDefault(); toggleFav(fv.dataset.fav); return; }
     if (t.closest("[data-open-menu]")) return openDrawer($("#m-menu"));
     if (t.closest("[data-open-cart]")) { cartDrawer(); return openDrawer($("#cart-drawer")); }
@@ -701,7 +765,7 @@
     const q = t.closest("[data-q]"); if (q) { const it = OC.cart.items().find((x) => x.k === q.dataset.q); if (it) OC.cart.set(it.k, it.q + +q.dataset.d); return; }
     if (t.closest("[data-checkout]")) { OC.toast("Démo : le paiement sera branché sur la boutique en ligne"); return; }
     if (t.closest("[data-close-tryon]") || t.id === "tryon") return closeTryOn();
-    const tp = t.closest("[data-to-p]"); if (tp) { T.p = OC.byId(tp.dataset.toP); T.ci = 0; renderSide(); setFrame(); return; }
+    const tp = t.closest("[data-to-p]"); if (tp) { T.p = OC.byId(tp.dataset.toP); T.ci = 0; T.si = 0; renderSide(); setFrame(); measures(); return; }
     const tc = t.closest("[data-to-ci]"); if (tc) { T.ci = +tc.dataset.toCi; renderSide(); setFrame(); return; }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawers(); OC.closeSearch?.(); if ($("#tryon.show")) closeTryOn(); } });

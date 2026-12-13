@@ -6,7 +6,7 @@
   <title>Monture — Optical Corner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=9">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
 </head>
 <body>
 <main>
@@ -51,8 +51,8 @@
   </section>
 </main>
 
-<script src="assets/js/products.js?v=9"></script>
-<script src="assets/js/app.js?v=9"></script>
+<script src="assets/js/products.js?v=10"></script>
+<script src="assets/js/app.js?v=10"></script>
 <script>
 (function () {
   const { $, products: P, esc, icon } = OC;
@@ -110,7 +110,7 @@
     const lensTxt = p.cat === "solaire" && L["Couleur des verres"] ? ` Verres ${L["Couleur des verres"].toLowerCase()}${(L["Verres polarisés"] || "").toLowerCase() === "oui" ? " polarisés" : ""}${(L["Verres dégradés"] || "").toLowerCase() === "oui" ? " dégradés" : ""}${(L["Verres miroirs"] || "").toLowerCase() === "oui" ? " miroir" : ""}${idx ? `, protection catégorie ${idx}` : ""}.` : "";
     $("#desc").textContent = `${catName} ${B} ${p.m}${p.coll && !p.m.includes(p.coll) ? " (collection " + p.coll + ")" : ""}, coloris ${c.n.toLowerCase()}. Une monture ${p.fr ? p.fr.toLowerCase() : (p.f || "").toLowerCase()}${p.type ? " " + p.type.toLowerCase() : ""}${p.mt ? " en " + p.mt.toLowerCase() : ""}${z.c ? ", taille " + z.c : ""}.${lensTxt}${adapt ? " Elle peut être équipée de verres correcteurs, unifocaux ou progressifs, taillés dans notre atelier." : ""} Monture 100 % authentique, livrée avec son étui et sa chiffonnette d'origine, ajustée gratuitement en boutique.`;
 
-    $("#try").dataset.try = p.id; $("#try").dataset.ci = ci;
+    $("#try").dataset.try = p.id; $("#try").dataset.ci = ci; $("#try").dataset.si = si;
     const fav = OC.store.get("fav", []).includes(p.id);
     $("#fav").dataset.fav = p.id; $("#fav").classList.toggle("on", fav);
     $("#fav").innerHTML = icon.heart + (fav ? " Favori" : " Favoris");
