@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le journal — Optical Corner</title>
+  <meta name="description" content="Histoires de maisons, savoir-faire et conseils d’opticien : le journal Optical Corner.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
+<body>
+<main>
+  <div class="container">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span>Le journal</span></nav>
+    <div class="col-head">
+      <div><p class="eyebrow">Le journal</p><h1 class="h1">Histoires de regards</h1><p class="lead" style="margin-top:18px">Maisons, savoir-faire, innovations et conseils d'opticien : tout ce qui se cache derrière une belle paire de lunettes.</p></div>
+    </div>
+    <div class="chips" id="j-cats" style="margin-bottom:40px"></div>
+    <a class="j-feature" id="j-feature"></a>
+    <div class="j-grid" id="j-grid"></div>
+  </div>
+</main>
+<script src="assets/js/products.js?v=9"></script>
+<script src="assets/js/brands.js?v=9"></script>
+<script src="assets/js/journal.js?v=9"></script>
+<script src="assets/js/app.js?v=9"></script>
+<script>
+(function () {
+  const { $, esc } = OC;
+  const A = OC.journal().slice().sort((a, b) => b.date.localeCompare(a.date));
+  const cats = ["Tous", ...new Set(A.map(a => a.cat))];
+  let cur = new URLSearchParams(location.search).get("cat") || "Tous";
+  function draw() {
+    $("#j-cats").innerHTML = cats.map(c => `<button class="chip ${c === cur ? "on" : ""}" data-jc="${esc(c)}">${esc(c)}</button>`).join("");
+    const L = A.filter(a => cur === "Tous" || a.cat === cur);
+    const f = L[0];
+    if (f) {
+      const c = OC.aCover(f);
+      $("#j-feature").href = OC.aUrl(f);
+      $("#j-feature").innerHTML = `<div class="jf-img ${c.banner ? "is-banner" : ""}"><img src="${c.src}" alt=""></div><div class="jf-txt"><p class="eyebrow">${esc(f.cat)} · ${OC.aDate(f)}</p><h2 class="h2">${esc(f.title)}</h2><p class="lead">${esc(f.excerpt)}</p><span class="link-u">Lire l'article</span></div>`;
+    }
+    $("#j-grid").innerHTML = L.slice(1).map(OC.postCard).join("");
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-jc]"); if (b) { cur = b.dataset.jc; draw(); } });
+  draw();
+})();
+</script>
+</body>
+</html>

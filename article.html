@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le journal — Optical Corner</title>
+  <meta name="description" content="Le journal Optical Corner.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
+<body>
+<main>
+  <article class="art">
+    <div class="container narrow">
+      <nav class="crumbs" aria-label="Fil d'Ariane" id="a-crumbs"></nav>
+      <header class="art-head">
+        <p class="eyebrow" id="a-meta"></p>
+        <h1 class="h1" id="a-title"></h1>
+        <p class="lead" id="a-excerpt"></p>
+      </header>
+    </div>
+    <div class="container"><div class="art-cover" id="a-cover"></div></div>
+    <div class="container narrow">
+      <div class="art-body" id="a-body"></div>
+      <div class="art-cta" id="a-cta"></div>
+    </div>
+  </article>
+  <section class="section paper">
+    <div class="container">
+      <div class="sec-head"><div><p class="eyebrow">À découvrir</p><h2 class="h2" id="a-shop-title">Les montures</h2></div><a class="link-u" id="a-shop-link" href="collection.html">Tout voir</a></div>
+      <div class="grid" id="a-products"></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="sec-head"><div><p class="eyebrow">Le journal</p><h2 class="h2">À lire aussi</h2></div><a class="link-u" href="journal.html">Tous les articles</a></div>
+      <div class="j-grid" id="a-more"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/products.js?v=9"></script>
+<script src="assets/js/brands.js?v=9"></script>
+<script src="assets/js/journal.js?v=9"></script>
+<script src="assets/js/app.js?v=9"></script>
+<script>
+(function () {
+  const { $, esc, products: P } = OC;
+  const A = OC.journal();
+  const a = A.find(x => x.slug === new URLSearchParams(location.search).get("a")) || A[0];
+  document.title = a.title + " — Le journal Optical Corner";
+  document.querySelector('meta[name="description"]').content = a.excerpt;
+  $("#a-crumbs").innerHTML = `<a href="index.html">Accueil</a><span>/</span><a href="journal.html">Le journal</a><span>/</span><span>${esc(a.cat)}</span>`;
+  $("#a-meta").textContent = `${a.cat} · ${OC.aDate(a)} · ${a.read} min de lecture`;
+  $("#a-title").textContent = a.title;
+  $("#a-excerpt").textContent = a.excerpt;
+  const c = OC.aCover(a);
+  $("#a-cover").innerHTML = `<div class="${c.banner ? "is-banner" : "is-product"}"><img src="${c.src}" alt=""></div>`;
+  $("#a-body").innerHTML = a.body;
+  const shopUrl = OC.url(a.shop || { b: a.brand });
+  $("#a-cta").innerHTML = `<a class="btn" href="${shopUrl}">Découvrir les montures ${esc(OC.brandLabel(a.brand))}</a><button class="btn ghost" data-try="">Essayer virtuellement</button>`;
+  // Montures liées : le filtre de l'article, sinon la marque
+  const norm = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const s = a.shop || {};
+  let L = P.filter(p => (!s.b || p.b === s.b) && (!s.f || p.f === s.f) && (!s.mt || p.mt === s.mt) && (!s.q || norm(p.m + " " + (p.coll || "")).includes(norm(s.q))));
+  if (L.length < 4) L = [...L, ...P.filter(p => p.b === a.brand && !L.includes(p))];
+  $("#a-products").innerHTML = L.slice(0, 4).map(p => OC.card(p)).join("");
+  $("#a-shop-title").textContent = "Les montures " + OC.brandLabel(a.brand);
+  $("#a-shop-link").href = shopUrl;
+  $("#a-more").innerHTML = A.filter(x => x !== a).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 3).map(OC.postCard).join("");
+})();
+</script>
+</body>
+</html>

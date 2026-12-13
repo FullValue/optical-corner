@@ -7,7 +7,7 @@
   <meta name="description" content="Optical Corner, maison d'optique : lunettes de vue et de soleil Dior, Celine, Saint Laurent, Fred, Bvlgari. Essayage virtuel, examen de vue et ajustage sur mesure.">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
 </head>
 <body class="hero-page">
 <main>
@@ -204,7 +204,7 @@
   <!-- Journal -->
   <section class="section">
     <div class="container">
-      <div class="sec-head reveal"><div><p class="eyebrow">Le journal</p><h2 class="h2">Nos derniers articles</h2></div><div class="rail-nav"><button data-rail3="-1" aria-label="Précédent"></button><button data-rail3="1" aria-label="Suivant"></button></div></div>
+      <div class="sec-head reveal"><div><p class="eyebrow">Le journal</p><h2 class="h2">Nos derniers articles</h2><a class="link-u" href="journal.html" style="display:inline-block;margin-top:18px">Tous les articles</a></div><div class="rail-nav"><button data-rail3="-1" aria-label="Précédent"></button><button data-rail3="1" aria-label="Suivant"></button></div></div>
       <div class="rail blog-rail" id="journal"></div>
     </div>
   </section>
@@ -218,8 +218,10 @@
   </section>
 </main>
 
-<script src="assets/js/products.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/products.js?v=9"></script>
+<script src="assets/js/brands.js?v=9"></script>
+<script src="assets/js/journal.js?v=9"></script>
+<script src="assets/js/app.js?v=9"></script>
 <script>
 (function () {
   const { $, products: P } = OC;
@@ -270,19 +272,8 @@
   $("#ab-grid").innerHTML = withLogo.slice(0, 12).map(b => `<a href="${OC.url({ b })}">${OC.logo(b)}</a>`).join("");
   $("#ab-count").textContent = `+${OC.brands.length} maisons — Tout voir`;
 
-  // Journal
-  const art = (b, cat, title, date, read) => ({ p: P.find(x => x.b === b && x.cat === cat) || P.find(x => x.b === b), b, title, date, read });
-  const posts = [
-    art("John Dalia", "solaire", "John Dalia, l'excellence de la lunette parisienne", "4 décembre 2026", "Journal des maisons"),
-    art("Fred", "optique", "Force 10 : quand la joaillerie Fred dessine le regard", "21 novembre 2026", "Haute lunetterie"),
-    art("Thierry Lasry", "solaire", "Thierry Lasry, l'audace des années 80 réinventée", "7 novembre 2026", "Créateurs"),
-    art("DIOR", "optique", "Comment choisir sa monture selon la forme de son visage", "24 octobre 2026", "Conseils d'opticien"),
-    art("Masunaga", "optique", "Titane japonais : pourquoi Masunaga fait référence", "10 octobre 2026", "Savoir-faire"),
-    art("T HENRI", "solaire", "T Henri, des solaires taillées comme des pièces d'auto de collection", "26 septembre 2026", "Créateurs"),
-  ].filter(x => x.p);
-  $("#journal").innerHTML = posts.map(x => `<a class="post" href="${OC.url({ b: x.b })}">
-      <div class="post-img"><img src="${OC.img(x.p.colors[0].i[0], 800)}" alt="" loading="lazy"><span class="post-tag">${x.read}</span></div>
-      <h3>${OC.esc(x.title)}</h3><p class="small muted">Optical Corner · ${x.date}</p></a>`).join("");
+  // Journal : les 6 derniers articles
+  $("#journal").innerHTML = OC.journal().slice().sort((x, y) => y.date.localeCompare(x.date)).slice(0, 6).map(OC.postCard).join("");
 
   const railBtn = (attr, sel) => document.querySelectorAll(`[${attr}]`).forEach(b => { b.innerHTML = +b.getAttribute(attr) < 0 ? OC.icon.arrowL : OC.icon.arrowR; b.onclick = () => { const r = $(sel); r.scrollBy({ left: r.clientWidth * 0.75 * +b.getAttribute(attr), behavior: "smooth" }); }; });
   railBtn("data-rail2", "#rail-sol"); railBtn("data-rail3", "#journal");

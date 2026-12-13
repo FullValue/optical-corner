@@ -112,6 +112,23 @@
   };
   OC.store = store;
 
+  /* ---------------- Journal ---------------- */
+  OC.journal = () => window.OC_JOURNAL || [];
+  OC.aUrl = (a) => "article.html?a=" + a.slug;
+  OC.aDate = (a) => new Date(a.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  // Visuel d'un article : bannière de la marque si disponible, sinon une monture de la marque
+  OC.aCover = (a) => {
+    const V = window.OC_BRANDS && OC_BRANDS[a.brand];
+    const v = V && (V[a.bannerCat] || V.solaire || V.optique);
+    if (a.bannerCat && v && v.banner) return { src: v.banner, banner: true };
+    const p = P.find((x) => x.b === a.brand) || P[0];
+    return { src: OC.img(p.colors[0].i[0], 900), banner: false };
+  };
+  OC.postCard = (a) => {
+    const c = OC.aCover(a);
+    return `<a class="post" href="${OC.aUrl(a)}"><div class="post-img ${c.banner ? "is-banner" : ""}"><img src="${c.src}" alt="" loading="lazy"><span class="post-tag">${esc(a.cat)}</span></div><h3>${esc(a.title)}</h3><p class="small muted">${OC.aDate(a)} · ${a.read} min de lecture</p></a>`;
+  };
+
   /* ---------------- Toast ---------------- */
   OC.toast = (msg) => {
     let t = $(".toast");
@@ -188,6 +205,7 @@
         <li><button data-mega="solaire" aria-expanded="false" aria-haspopup="true">Solaire</button></li>
         <li><button data-mega="maisons" aria-expanded="false" aria-haspopup="true">Maisons</button></li>
         <li><a href="#" data-try="">Essayage virtuel</a></li>
+        <li><a href="journal.html">Journal</a></li>
         <li><a href="rendez-vous.html" ${cur === "rendez-vous.html" ? 'aria-current="page"' : ""}>La boutique</a></li>
       </ul>
       <a href="index.html" class="logo" aria-label="Optical Corner — Accueil"><img class="logo-dark" src="assets/img/logo-line-black.png" alt="Optical Corner" width="1400" height="131"><img class="logo-light" src="assets/img/logo-line-white.png" alt="" width="1400" height="131"></a>
@@ -241,6 +259,7 @@
         ${acc("Solaire", [["Tout voir", OC.url({ c: "solaire" })], ["Femme", OC.url({ c: "solaire", g: "Femme" })], ["Homme", OC.url({ c: "solaire", g: "Homme" })], ...OC.SHAPES.map((s) => [s, OC.url({ c: "solaire", f: s })])])}
         ${acc("Maisons", OC.brands.map((b) => [OC.brandLabel(b), OC.url({ b })]))}
         <div class="m-acc"><a href="#" data-try="">Essayage virtuel</a></div>
+        <div class="m-acc"><a href="journal.html">Le journal</a></div>
         <div class="m-acc"><a href="rendez-vous.html">La boutique</a></div>
       </div>
       <div class="drawer-foot"><a class="btn block" href="rendez-vous.html#rdv">Prendre rendez-vous</a></div>`;
@@ -342,7 +361,7 @@
     f.innerHTML = `<div class="container">
       <div class="footer-top">
         <div><img src="assets/img/monogram-white.png" alt="Optical Corner" style="width:64px"><p style="max-width:300px;margin-top:26px">Maison d'optique indépendante. Haute lunetterie, examen de vue et ajustage sur mesure.</p></div>
-        <div><h4>Collections</h4><ul><li><a href="${OC.url({ c: "optique" })}">Lunettes de vue</a></li><li><a href="${OC.url({ c: "solaire" })}">Lunettes de soleil</a></li><li><a href="${OC.url({ top: 1 })}">Les iconiques</a></li><li><a href="#" data-try="">Essayage virtuel</a></li></ul></div>
+        <div><h4>Collections</h4><ul><li><a href="${OC.url({ c: "optique" })}">Lunettes de vue</a></li><li><a href="${OC.url({ c: "solaire" })}">Lunettes de soleil</a></li><li><a href="${OC.url({ top: 1 })}">Les iconiques</a></li><li><a href="#" data-try="">Essayage virtuel</a></li><li><a href="journal.html">Le journal</a></li></ul></div>
         <div><h4>Maisons</h4><ul>${["DIOR", "CELINE", "Saint Laurent", "Fred", "Bvlgari"].map((b) => `<li><a href="${OC.url({ b })}">${OC.brandLabel(b)}</a></li>`).join("")}</ul></div>
         <div><h4>Services</h4><ul><li><a href="rendez-vous.html#rdv">Examen de vue</a></li><li><a href="rendez-vous.html#services">Ajustage & entretien</a></li><li><a href="rendez-vous.html#services">Verres sur mesure</a></li><li><a href="rendez-vous.html#services">Tiers payant</a></li></ul></div>
         <div><h4>La boutique</h4><ul><li>12 rue du Faubourg<br>75008 Paris</li><li>Mar. – Sam. · 10h – 19h</li><li><a href="tel:+33100000000">01 00 00 00 00</a></li><li><a href="rendez-vous.html#rdv">Prendre rendez-vous</a></li></ul></div>
