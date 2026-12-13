@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection — Optical Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+</head>
+<body>
+<main>
+  <div class="brand-hero" id="brand-hero" hidden></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span id="crumb">Collection</span></nav>
+    <div class="col-head">
+      <div>
+        <div id="col-logo"></div>
+        <p class="eyebrow" id="eyebrow">Collection</p>
+        <h1 class="h1" id="title">Toutes les montures</h1>
+        <p class="lead" id="lead">Haute lunetterie sélectionnée par nos opticiens. Chaque monture est essayable virtuellement.</p>
+      </div>
+      <button class="btn ghost sm" data-try="">Essayage virtuel</button>
+    </div>
+    <div class="chips" id="cats"></div>
+    <div class="shape-row" id="shape-row"></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="container toolbar-inner">
+      <span class="count" id="count"></span>
+      <div class="tool-right">
+        <button class="tool-btn" id="open-filters"></button>
+        <label class="sr" for="sort">Trier par</label>
+        <select class="sort" id="sort">
+          <option value="">Sélection</option>
+          <option value="asc">Prix croissant</option>
+          <option value="desc">Prix décroissant</option>
+          <option value="az">Maison A → Z</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:120px">
+    <div class="active-filters" id="active"></div>
+    <div class="grid" id="grid"></div>
+    <div class="more-wrap" id="more"></div>
+  </div>
+</main>
+
+<aside class="drawer right" id="filters" aria-label="Filtres">
+  <div class="drawer-head"><h3>Filtrer</h3><button class="icon-btn" data-close aria-label="Fermer"></button></div>
+  <div class="drawer-body" id="f-body"></div>
+  <div class="drawer-foot" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><button class="btn ghost" id="f-clear">Effacer</button><button class="btn" data-close id="f-see">Voir</button></div>
+</aside>
+
+<script src="assets/js/products.js?v=8"></script>
+<script src="assets/js/brands.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
+<script>
+(function () {
+  const { $, $$, products: P, esc } = OC;
+  const PAGE = 24;
+  const qs = new URLSearchParams(location.search);
+  const S = {
+    c: qs.get("c") || "", f: qs.get("f") || "", q: qs.get("q") || "", sort: qs.get("sort") || "", top: qs.get("top") || "",
+    b: qs.getAll("b").flatMap(x => x.split("|")).filter(Boolean),
+    g: qs.getAll("g").flatMap(x => x.split("|")).filter(Boolean),
+    mt: qs.getAll("mt").flatMap(x => x.split("|")).filter(Boolean),
+    max: +qs.get("max") || 0, n: PAGE,
+  };
+  $("#filters .icon-btn").innerHTML = OC.icon.close;
+  $("#open-filters").innerHTML = OC.icon.filter + " Filtrer";
+
+  const norm = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function list(ignore) {
+    let l = P.filter(p =>
+      (!S.c || p.cat === S.c) && (!S.f || p.f === S.f) && (!S.top || p.top) &&
+      (ignore === "b" || !S.b.length || S.b.includes(p.b)) &&
+      (ignore === "g" || !S.g.length || S.g.includes(p.g)) &&
+      (ignore === "mt" || !S.mt.length || S.mt.includes(p.mt)) &&
+      (!S.max || p.p <= S.max) &&
+      (!S.q || norm([p.b, OC.brandLabel(p.b), p.m, p.f, p.mt, p.g, ...p.colors.map(c => c.n)].join(" ")).includes(norm(S.q))));
+    if (S.sort === "asc") l = [...l].sort((a, b) => a.p - b.p);
+    if (S.sort === "desc") l = [...l].sort((a, b) => b.p - a.p);
+    if (S.sort === "az") l = [...l].sort((a, b) => OC.brandLabel(a.b).localeCompare(OC.brandLabel(b.b)));
+    return l;
+  }
+
+  function syncUrl() {
+    const o = {};
+    ["c", "f", "q", "sort", "top"].forEach(k => S[k] && (o[k] = S[k]));
+    ["b", "g", "mt"].forEach(k => S[k].length && (o[k] = S[k].join("|")));
+    if (S.max) o.max = S.max;
+    history.replaceState(null, "", "collection.html" + (Object.keys(o).length ? "?" + new URLSearchParams(o) : ""));
+  }
+
+  function head() {
+    const catName = { optique: "Lunettes de vue", solaire: "Lunettes de soleil" }[S.c];
+    let title = catName || "Toutes les montures", eyebrow = "Collection";
+    if (S.b.length === 1) { eyebrow = catName || "Maison"; title = OC.brandLabel(S.b[0]); }
+    if (S.top) { eyebrow = catName || "Sélection"; title = "Les iconiques"; }
+    if (S.q) { eyebrow = "Recherche"; title = "« " + S.q + " »"; }
+    if (S.f && !S.q && S.b.length !== 1) eyebrow = (catName || "Collection") + " — " + S.f;
+    // Bannière de campagne + collections phares de la marque (visuels Visiofactory)
+    const V = S.b.length === 1 && window.OC_BRANDS && OC_BRANDS[S.b[0]];
+    const vv = V && (V[S.c || "solaire"] || V.solaire || V.optique);
+    const bh = $("#brand-hero");
+    if (vv && vv.banner) {
+      bh.hidden = false;
+      bh.innerHTML = `<picture><source media="(max-width:760px)" srcset="${vv.banner_mobile || vv.banner}"><img src="${vv.banner}" alt="${OC.esc(OC.brandLabel(S.b[0]))}"></picture>` +
+        (vv.collections && vv.collections.length ? `<div class="container"><div class="bh-cols">${vv.collections.map(c => `<button class="bh-col ${S.q === c.q ? "on" : ""}" data-bhq="${OC.esc(c.q)}"><img src="${c.img}" alt="" loading="lazy"><span>${OC.esc(c.name)}</span></button>`).join("")}</div></div>` : "");
+    } else { bh.hidden = true; bh.innerHTML = ""; }
+    $("#col-logo").innerHTML = S.b.length === 1 && OC.LOGOS[S.b[0]] && !(vv && vv.banner) ? OC.logo(S.b[0], "col-logo") : "";
+    $("#title").textContent = title; $("#eyebrow").textContent = eyebrow; $("#crumb").textContent = title;
+    document.title = title + " — Optical Corner";
+    const leads = { optique: "Acétate, titane, or : des montures de créateurs, montées avec des verres sur mesure.", solaire: "Les solaires des grandes maisons, protection UV400, verres correcteurs possibles." };
+    $("#lead").textContent = S.q ? "Résultats dans toute la collection." : leads[S.c] || "Haute lunetterie sélectionnée par nos opticiens. Chaque monture est essayable virtuellement.";
+    $("#cats").innerHTML = [["", "Tout"], ["optique", "Optique"], ["solaire", "Solaire"]].map(([k, n]) => `<button class="chip ${S.c === k ? "on" : ""}" data-cat="${k}">${n}</button>`).join("") +
+      `<button class="chip ${S.g.includes("Femme") && S.g.length === 1 ? "on" : ""}" data-gq="Femme">Femme</button><button class="chip ${S.g.includes("Homme") && S.g.length === 1 ? "on" : ""}" data-gq="Homme">Homme</button>`;
+    $("#shape-row").innerHTML = OC.SHAPES.map(f => `<button class="shape-btn ${S.f === f ? "on" : ""}" data-shape="${f}">${OC.shapeSVG(f)}${f}</button>`).join("");
+  }
+
+  function facets() {
+    const opts = (key, vals, label = x => x) => {
+      const base = list(key);
+      return vals.map(v => { const n = base.filter(p => p[key] === v).length; return `<label class="check"><input type="checkbox" data-fk="${key}" value="${esc(v)}" ${S[key].includes(v) ? "checked" : ""}>${esc(label(v))}<em>${n}</em></label>`; }).join("");
+    };
+    const mats = [...new Set(P.map(p => p.mt).filter(Boolean))].sort();
+    $("#f-body").innerHTML = `
+      <div class="f-group"><h5>Genre</h5><div class="f-opts list">${opts("g", ["Femme", "Homme", "Mixte"])}</div></div>
+      <div class="f-group"><h5>Maison</h5><div class="f-opts list">${opts("b", OC.brands, OC.brandLabel)}</div></div>
+      <div class="f-group"><h5>Matière</h5><div class="f-opts list">${opts("mt", mats)}</div></div>
+      <div class="f-group"><h5>Prix maximum</h5><div class="range"><input type="number" id="f-max" min="0" step="50" placeholder="Ex. 500" value="${S.max || ""}"><span class="muted">€</span></div></div>`;
+    $("#f-see").textContent = `Voir ${list().length} montures`;
+  }
+
+  function active() {
+    const tags = [
+      ...S.b.map(v => ["b", v, OC.brandLabel(v)]), ...S.g.map(v => ["g", v, v]), ...S.mt.map(v => ["mt", v, v]),
+      ...(S.f ? [["f", S.f, S.f]] : []), ...(S.max ? [["max", S.max, "≤ " + OC.price(S.max)]] : []), ...(S.q ? [["q", S.q, "« " + S.q + " »"]] : []), ...(S.top ? [["top", 1, "Iconiques"]] : []),
+    ];
+    $("#active").innerHTML = tags.map(([k, v, l]) => `<button class="chip" data-rm="${k}" data-v="${esc(v)}">${esc(l)} <span class="x">×</span></button>`).join("") +
+      (tags.length > 1 ? `<button class="link-u" style="margin-left:8px" data-clear-all>Tout effacer</button>` : "");
+    const n = S.b.length + S.g.length + S.mt.length + (S.max ? 1 : 0);
+    $("#open-filters").innerHTML = OC.icon.filter + " Filtrer" + (n ? ` (${n})` : "");
+  }
+
+  function render(keepN) {
+    if (!keepN) S.n = PAGE;
+    const l = list();
+    $("#count").textContent = l.length + (l.length > 1 ? " montures" : " monture");
+    $("#grid").innerHTML = l.slice(0, S.n).map(p => OC.card(p, { reveal: true })).join("");
+    $("#more").innerHTML = !l.length ? `<div class="empty"><p>Aucune monture ne correspond à ces critères.</p><button class="btn ghost" data-clear-all>Réinitialiser</button></div>` :
+      `<p class="small muted">${Math.min(S.n, l.length)} sur ${l.length}</p><div class="progress"><i style="width:${Math.min(100, S.n / l.length * 100)}%"></i></div>` + (S.n < l.length ? `<button class="btn ghost" id="load-more">Voir plus</button>` : "");
+    $("#sort").value = S.sort;
+    head(); active(); facets(); syncUrl(); OC.observe();
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target;
+    const bq = t.closest("[data-bhq]"); if (bq) { S.q = S.q === bq.dataset.bhq ? "" : bq.dataset.bhq; return render(); }
+    const cat = t.closest("[data-cat]"); if (cat) { S.c = cat.dataset.cat; return render(); }
+    const gq = t.closest("[data-gq]"); if (gq) { S.g = S.g.length === 1 && S.g[0] === gq.dataset.gq ? [] : [gq.dataset.gq]; return render(); }
+    const sh = t.closest("[data-shape]"); if (sh) { S.f = S.f === sh.dataset.shape ? "" : sh.dataset.shape; return render(); }
+    const rm = t.closest("[data-rm]"); if (rm) { const k = rm.dataset.rm; if (Array.isArray(S[k])) S[k] = S[k].filter(x => x !== rm.dataset.v); else S[k] = k === "max" ? 0 : ""; return render(); }
+    if (t.closest("[data-clear-all]") || t.closest("#f-clear")) { Object.assign(S, { b: [], g: [], mt: [], f: "", q: "", max: 0, top: "" }); return render(); }
+    if (t.closest("#load-more")) { S.n += PAGE; return render(true); }
+    if (t.closest("#open-filters")) { facets(); OC.openDrawer($("#filters")); }
+  });
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.fk) { const k = t.dataset.fk; S[k] = t.checked ? [...S[k], t.value] : S[k].filter(x => x !== t.value); render(); }
+    if (t.id === "f-max") { S.max = +t.value || 0; render(); }
+    if (t.id === "sort") { S.sort = t.value; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

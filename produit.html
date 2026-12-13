@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monture — Optical Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+</head>
+<body>
+<main>
+  <div class="container">
+    <nav class="crumbs" aria-label="Fil d'Ariane" id="crumbs"></nav>
+    <div class="pdp">
+      <div class="gallery" id="gallery"></div>
+      <div class="pdp-info">
+        <div>
+          <a class="pdp-brand" id="brand"></a>
+          <h1 class="pdp-title" id="name"></h1>
+          <div class="pdp-price" id="price"></div>
+        </div>
+        <div class="pdp-meta" id="meta"></div>
+        <div><div class="opt-label">Coloris <span id="colname"></span></div><div class="swatches" id="colors"></div></div>
+        <div id="sizes-wrap"><div class="opt-label">Taille <span id="sizename"></span></div><div class="sizes" id="sizes"></div></div>
+        <div><div class="opt-label">Verres <span>Ordonnance à transmettre après commande</span></div><div class="lenses" id="lenses"></div></div>
+        <div class="pdp-actions">
+          <button class="btn full" id="add">Ajouter au panier</button>
+          <button class="btn ghost" id="try"></button>
+          <button class="btn ghost" id="fav"></button>
+        </div>
+        <div class="reassure">
+          <div id="r1"></div><div id="r2"></div><div id="r3"></div><div id="r4"></div>
+        </div>
+        <div class="acc">
+          <details open><summary>Caractéristiques techniques</summary><div class="acc-body"><dl class="specs" id="specs"></dl></div></details>
+          <details open id="lens-acc"><summary>Caractéristiques des verres</summary><div class="acc-body"><dl class="specs" id="lspecs"></dl><p id="lens-note" style="margin:14px 0 0"></p></div></details>
+          <details><summary>Description</summary><div class="acc-body"><p id="desc" style="margin-top:0"></p></div></details>
+          <details><summary>Verres & services</summary><div class="acc-body">Verres taillés dans notre atelier, traitement anti-reflet et anti-rayures premium. Ajustage, nettoyage ultrasons et contrôle annuel offerts à vie en boutique.</div></details>
+          <details><summary>Livraison & retours</summary><div class="acc-body">Livraison offerte et assurée sous 3 à 5 jours ouvrés (monture seule), 8 à 10 jours avec verres correcteurs. Retrait possible en boutique. Retours gratuits sous 30 jours pour les montures sans correction.</div></details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section paper">
+    <div class="container">
+      <div class="sec-head"><div><p class="eyebrow">Vous aimerez aussi</p><h2 class="h2" id="sim-title">Dans le même esprit</h2></div><a class="link-u" id="sim-link" href="collection.html">Tout voir</a></div>
+      <div class="grid" id="similar"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/products.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
+<script>
+(function () {
+  const { $, products: P, esc, icon } = OC;
+  const qs = new URLSearchParams(location.search);
+  const p = OC.byId(qs.get("id")) || P[0];
+  let ci = Math.min(+qs.get("c") || 0, p.colors.length - 1), si = 0;
+  let lens = p.cat === "solaire" ? "none" : "single";
+  const B = OC.brandLabel(p.b);
+  const catName = p.cat === "optique" ? "Lunettes de vue" : "Lunettes de soleil";
+  document.title = `${B} ${p.m} — ${catName} — Optical Corner`;
+
+  $("#crumbs").innerHTML = `<a href="index.html">Accueil</a><span>/</span><a href="${OC.url({ c: p.cat })}">${catName}</a><span>/</span><a href="${OC.url({ b: p.b })}">${esc(B)}</a><span>/</span><span>${esc(p.m)}</span>`;
+  $("#brand").innerHTML = OC.LOGOS[p.b] ? OC.logo(p.b, "pdp-logo") : esc(B); $("#brand").href = OC.url({ b: p.b });
+  $("#name").textContent = p.m;
+  $("#try").innerHTML = icon.face + " Essayer";
+  $("#r1").innerHTML = icon.truck + "Livraison offerte dès 100 €";
+  $("#r2").innerHTML = icon.shield + "Authenticité garantie";
+  $("#r3").innerHTML = icon.store + "Retour gratuit sous 60 jours";
+  $("#r4").innerHTML = icon.eye + "Opticien agréé Sécurité sociale";
+  const lensKeys = p.cat === "solaire" ? ["none", "sun", "prog"] : ["none", "single", "prog"];
+  const cap = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t;
+  const UV = { "0": "Verres très clairs, usage intérieur ou faible luminosité.", "1": "Verres très légèrement teintés, choisis surtout pour l'esthétique : temps couvert ou hiver.", "2": "Verres moyennement teintés, adaptés à un ensoleillement moyen.", "3": "Verres foncés, la protection la plus polyvalente : fort ensoleillement, plage, ville en été.", "4": "Verres très foncés pour la haute montagne et les glaciers. Interdits à la conduite." };
+
+  function draw() {
+    const c = p.colors[ci];
+    const sz = c.sz || [];
+    si = Math.min(si, Math.max(sz.length - 1, 0));
+    const z = sz[si] || {};
+    const unit = OC.unitPrice(p, ci, si);
+    $("#colname").textContent = c.n + (c.code ? " · " + c.code : "");
+    $("#colors").innerHTML = p.colors.map((x, i) => `<button class="sw ${i === ci ? "on" : ""}" data-ci="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}"><img src="${OC.img(x.i[0], 200)}" alt=""></button>`).join("");
+    $("#sizes-wrap").style.display = sz.length ? "" : "none";
+    $("#sizename").textContent = z.c ? `${z.l || ""} ${z.c}`.trim() : "";
+    $("#sizes").innerHTML = sz.map((x, i) => `<button class="size-btn ${i === si ? "on" : ""}" data-si="${i}"><b>${esc(x.l || "Taille")}</b><span>${esc(x.c)}</span></button>`).join("");
+    $("#gallery").innerHTML = c.i.map((f, k) => `<button class="g" data-zoom="${esc(f)}" aria-label="Agrandir"><img src="${OC.img(f, k ? 900 : 1500)}" alt="${esc(B + " " + p.m + " " + c.n)}" ${k ? 'loading="lazy"' : ""}></button>`).join("");
+    $("#lenses").innerHTML = lensKeys.map(k => { const l = OC.LENSES[k]; return `<label class="lens"><input type="radio" name="lens" value="${k}" ${k === lens ? "checked" : ""}><span><b>${l.n}</b><small>${l.d}</small></span><span class="p">${l.p ? "+ " + OC.price(l.p) : "Inclus"}</span></label>`; }).join("");
+    $("#price").innerHTML = OC.price2(unit + OC.LENSES[lens].p) + `<small>TTC${OC.LENSES[lens].p ? " · dont monture " + OC.price2(unit) : ""}</small>`;
+    const stock = z.st || (p.src === "vf" ? "" : "Disponible");
+    $("#meta").innerHTML = `<span class="stock"><i></i>${esc(stock ? (/stock|exp/i.test(stock) ? "En stock — " + stock.replace(/^Produit en stock\s*-?\s*/i, "") : stock) : "Disponible")}</span>${c.ean ? `<span class="muted small">Réf. ${esc(p.ref || p.m)} ${esc(c.code || "")} ${esc(z.c || "")} · EAN ${esc(z.ean || c.ean)}</span>` : ""}`;
+
+    // Caractéristiques techniques (monture)
+    const specs = [["Marque", B], ["Collection", p.coll], ["Référence", [p.ref, c.code, z.c].filter(Boolean).join(" ")], ["Forme", cap(p.fr || p.f)], ["Type de monture", p.type], ["Matière", p.mt],
+      ["Couleur de la monture", c.n], ["Taille", z.c ? `${z.l ? z.l + " — " : ""}${z.c} (calibre-pont)` : ""], ["Poids", z.w ? z.w.replace(/G\.?$/i, " g") : ""], ["Genre", p.g], ["EAN-13", z.ean || c.ean]];
+    $("#specs").innerHTML = specs.filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+    // Caractéristiques des verres
+    const L = c.lens || {};
+    const lk = Object.keys(L);
+    $("#lens-acc").style.display = lk.length ? "" : "none";
+    $("#lspecs").innerHTML = lk.map(k => `<dt>${esc(k)}</dt><dd>${esc(L[k])}</dd>`).join("");
+    const idx = L["Indice de protection"];
+    $("#lens-note").textContent = idx && UV[idx] ? `Catégorie ${idx} : ${UV[idx]}` : "";
+
+    // Description rédigée à partir des caractéristiques
+    const adapt = (L["Adaptable à la vue"] || "").toLowerCase() === "oui" || p.cat === "optique";
+    const lensTxt = p.cat === "solaire" && L["Couleur des verres"] ? ` Verres ${L["Couleur des verres"].toLowerCase()}${(L["Verres polarisés"] || "").toLowerCase() === "oui" ? " polarisés" : ""}${(L["Verres dégradés"] || "").toLowerCase() === "oui" ? " dégradés" : ""}${(L["Verres miroirs"] || "").toLowerCase() === "oui" ? " miroir" : ""}${idx ? `, protection catégorie ${idx}` : ""}.` : "";
+    $("#desc").textContent = `${catName} ${B} ${p.m}${p.coll && !p.m.includes(p.coll) ? " (collection " + p.coll + ")" : ""}, coloris ${c.n.toLowerCase()}. Une monture ${p.fr ? p.fr.toLowerCase() : (p.f || "").toLowerCase()}${p.type ? " " + p.type.toLowerCase() : ""}${p.mt ? " en " + p.mt.toLowerCase() : ""}${z.c ? ", taille " + z.c : ""}.${lensTxt}${adapt ? " Elle peut être équipée de verres correcteurs, unifocaux ou progressifs, taillés dans notre atelier." : ""} Monture 100 % authentique, livrée avec son étui et sa chiffonnette d'origine, ajustée gratuitement en boutique.`;
+
+    $("#try").dataset.try = p.id; $("#try").dataset.ci = ci;
+    const fav = OC.store.get("fav", []).includes(p.id);
+    $("#fav").dataset.fav = p.id; $("#fav").classList.toggle("on", fav);
+    $("#fav").innerHTML = icon.heart + (fav ? " Favori" : " Favoris");
+    history.replaceState(null, "", OC.pUrl(p, ci));
+  }
+
+  document.addEventListener("click", e => {
+    const s = e.target.closest("[data-ci]"); if (s && s.closest("#colors")) { ci = +s.dataset.ci; si = 0; draw(); }
+    const sb = e.target.closest("[data-si]"); if (sb) { si = +sb.dataset.si; draw(); }
+    if (e.target.closest("#add")) OC.cart.add(p.id, ci, lens, si);
+    if (e.target.closest("#fav")) setTimeout(draw, 0);
+    const zm = e.target.closest("[data-zoom]");
+    if (zm) {
+      let m = $("#lb"); if (!m) { m = document.createElement("div"); m.className = "modal lightbox"; m.id = "lb"; document.body.appendChild(m); m.onclick = () => m.classList.remove("show"); }
+      m.innerHTML = `<div class="modal-box"><button class="close-btn" aria-label="Fermer">${icon.close}</button><img src="${OC.img(zm.dataset.zoom, 2000)}" alt=""></div>`;
+      requestAnimationFrame(() => m.classList.add("show"));
+    }
+  });
+  document.addEventListener("change", e => { if (e.target.name === "lens") { lens = e.target.value; draw(); } });
+  draw();
+
+  // Similaires : même maison puis même forme
+  const sim = [...P.filter(x => x.b === p.b && x.id !== p.id && x.cat === p.cat), ...P.filter(x => x.f === p.f && x.cat === p.cat && x.b !== p.b)].slice(0, 4);
+  $("#similar").innerHTML = sim.map(x => OC.card(x)).join("");
+  $("#sim-link").href = OC.url({ b: p.b });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optical Corner — Maison d'optique & haute lunetterie</title>
+  <meta name="description" content="Optical Corner, maison d'optique : lunettes de vue et de soleil Dior, Celine, Saint Laurent, Fred, Bvlgari. Essayage virtuel, examen de vue et ajustage sur mesure.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+</head>
+<body class="hero-page">
+<main>
+  <!-- Hero plein écran -->
+  <section class="hero-full" id="hero" aria-roledescription="carrousel" aria-label="À la une">
+    <div class="hs on" aria-hidden="false">
+      <img src="https://images.unsplash.com/photo-1477814670986-8d8dccc5640d?w=2400&q=80&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1477814670986-8d8dccc5640d?w=1200&q=75&auto=format&fit=crop 1200w, https://images.unsplash.com/photo-1477814670986-8d8dccc5640d?w=2400&q=80&auto=format&fit=crop 2400w" sizes="100vw" alt="" style="object-position:center 30%" fetchpriority="high">
+      <div class="container hs-txt">
+        <p class="eyebrow">Solaire — Nouvelle saison</p>
+        <h1 class="display">La lumière,<br>sublimée.</h1>
+        <div class="btns"><a class="btn light" href="collection.html?c=solaire">Les solaires</a><a class="btn ghost-light" href="collection.html?c=solaire&g=Femme">Femme</a></div>
+      </div>
+    </div>
+    <div class="hs " aria-hidden="true">
+      <img src="https://images.unsplash.com/photo-1643110279326-6ff17149856a?w=2400&q=80&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1643110279326-6ff17149856a?w=1200&q=75&auto=format&fit=crop 1200w, https://images.unsplash.com/photo-1643110279326-6ff17149856a?w=2400&q=80&auto=format&fit=crop 2400w" sizes="100vw" alt="" style="object-position:center" loading="lazy">
+      <div class="container hs-txt">
+        <p class="eyebrow">Haute lunetterie</p>
+        <h2 class="display">L'or, au plus<br>près du regard.</h2>
+        <div class="btns"><a class="btn light" href="collection.html?c=optique&sort=desc">Lunettes de vue</a><a class="btn ghost-light" href="collection.html?b=Fred">Joaillerie Fred</a></div>
+      </div>
+    </div>
+    <div class="hs " aria-hidden="true">
+      <img src="https://images.unsplash.com/photo-1760337934036-83d1dd595378?w=2400&q=80&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1760337934036-83d1dd595378?w=1200&q=75&auto=format&fit=crop 1200w, https://images.unsplash.com/photo-1760337934036-83d1dd595378?w=2400&q=80&auto=format&fit=crop 2400w" sizes="100vw" alt="" style="object-position:center 35%" loading="lazy">
+      <div class="container hs-txt">
+        <p class="eyebrow">Les maisons</p>
+        <h2 class="display">Dior, Celine,<br>Saint Laurent.</h2>
+        <div class="btns"><a class="btn light" href="collection.html?top=1">Les iconiques</a><a class="btn ghost-light" href="collection.html">Toutes les montures</a></div>
+      </div>
+    </div>
+    <div class="hs " aria-hidden="true">
+      <img src="https://images.unsplash.com/photo-1722842529941-825976fc14f1?w=2400&q=80&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1722842529941-825976fc14f1?w=1200&q=75&auto=format&fit=crop 1200w, https://images.unsplash.com/photo-1722842529941-825976fc14f1?w=2400&q=80&auto=format&fit=crop 2400w" sizes="100vw" alt="" style="object-position:center" loading="lazy">
+      <div class="container hs-txt">
+        <p class="eyebrow">Essayage virtuel</p>
+        <h2 class="display">Essayez,<br>avant de venir.</h2>
+        <div class="btns"><a class="btn light" href="#" data-try="">Lancer l'essayage</a><a class="btn ghost-light" href="collection.html">Choisir une monture</a></div>
+      </div>
+    </div>
+    <div class="container hs-ui">
+      <div class="hs-dots" id="hs-dots"></div>
+      <div class="hs-nav"><span id="hs-count">01 / 04</span><button id="hs-prev" aria-label="Précédent"></button><button id="hs-next" aria-label="Suivant"></button></div>
+    </div>
+    <a class="hs-scroll" href="#after-hero" aria-label="Défiler">Défiler</a>
+  </section>
+  <div id="after-hero"></div>
+
+  <!-- Maisons -->
+  <div class="brands-band"><div class="marquee" id="marquee"></div></div>
+
+
+  <!-- Entrées catégories -->
+  <section class="section tight">
+    <div class="container">
+      <div class="tiles three">
+        <a class="tile reveal" href="collection.html?c=solaire&g=Femme"><img src="https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=1200&q=80&auto=format&fit=crop" alt="Lunettes de soleil femme" loading="lazy"><div class="tile-txt"><h3>Solaires Femme</h3><span class="link-u">Découvrir</span></div></a>
+        <a class="tile reveal" href="collection.html?c=solaire&g=Homme"><img src="https://images.unsplash.com/photo-1630667208073-82d53b1db540?w=1200&q=80&auto=format&fit=crop" alt="Lunettes de soleil homme" loading="lazy"><div class="tile-txt"><h3>Solaires Homme</h3><span class="link-u">Découvrir</span></div></a>
+        <a class="tile reveal" href="collection.html?top=1"><img src="https://images.unsplash.com/photo-1618677366787-9727aacca7ea?w=1200&q=80&auto=format&fit=crop" alt="Meilleures ventes" loading="lazy"><div class="tile-txt"><h3>Meilleures ventes</h3><span class="link-u">Découvrir</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Univers -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div><p class="eyebrow">Collections</p><h2 class="h2">Deux univers,<br>une même exigence.</h2></div>
+        <p class="lead">Montures en acétate de Mazzucchelli, titane japonais, or 22 carats : chaque pièce est sélectionnée pour sa facture.</p>
+      </div>
+      <div class="universe">
+        <a class="uni light reveal" href="collection.html?c=optique">
+          <div class="uni-top"><span class="num">01 — Optique</span></div>
+          <div class="ph"><img id="uni-opt" alt=""></div>
+          <div class="uni-bot"><h3 class="h2">Lunettes<br>de vue</h3><span class="link-u">Découvrir</span></div>
+        </a>
+        <a class="uni dark reveal" href="collection.html?c=solaire">
+          <div class="uni-top"><span class="num">02 — Solaire</span></div>
+          <div class="ph"><img id="uni-sol" alt=""></div>
+          <div class="uni-bot"><h3 class="h2">Lunettes<br>de soleil</h3><span class="link-u">Découvrir</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Iconiques -->
+  <section class="section paper">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div><p class="eyebrow">La sélection</p><h2 class="h2">Les iconiques</h2></div>
+        <div class="rail-nav"><button data-rail="-1" aria-label="Précédent"></button><button data-rail="1" aria-label="Suivant"></button></div>
+      </div>
+      <div class="rail" id="rail"></div>
+      <div style="text-align:center;margin-top:56px"><a class="btn ghost" href="collection.html?top=1">Voir toute la sélection</a></div>
+    </div>
+  </section>
+
+
+  <!-- Sélection solaire -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div><p class="eyebrow">Lunettes de soleil</p><h2 class="h2">La sélection de la maison</h2></div>
+        <div class="rail-nav"><button data-rail2="-1" aria-label="Précédent"></button><button data-rail2="1" aria-label="Suivant"></button></div>
+      </div>
+      <div class="rail" id="rail-sol"></div>
+      <div style="text-align:center;margin-top:56px"><a class="btn ghost" href="collection.html?c=solaire">Voir toutes les lunettes de soleil</a></div>
+    </div>
+  </section>
+
+  <!-- Essayage virtuel -->
+  <section class="section dark">
+    <div class="container try-band">
+      <div class="try-visual reveal" aria-hidden="true">
+        <svg class="face" viewBox="0 0 200 240" fill="none" stroke="#e3d8c6" stroke-width="1"><path d="M100 14c-46 0-72 34-72 86 0 62 34 120 72 120s72-58 72-120c0-52-26-86-72-86z" opacity=".5"/><path d="M100 24c-40 0-62 30-62 76 0 56 30 110 62 110s62-54 62-110c0-46-22-76-62-76z" opacity=".3"/><path d="M100 34c-34 0-52 26-52 66 0 50 26 100 52 100s52-50 52-100c0-40-18-66-52-66z" opacity=".15"/><g stroke-width="5" stroke="#e3d8c6"><circle cx="70" cy="102" r="21"/><circle cx="130" cy="102" r="21"/></g><g stroke-width="3" stroke="#161514"><circle cx="70" cy="102" r="21"/><circle cx="130" cy="102" r="21"/></g><g stroke-width="1.2" stroke="#e3d8c6"><circle cx="70" cy="102" r="21"/><circle cx="130" cy="102" r="21"/><path d="M91 99c6-5 12-5 18 0M49 98l-18-4M151 98l18-4"/></g></svg>
+        <span class="scan"></span>
+        <span class="pin" style="top:41%;left:33%"></span><span class="pin" style="top:41%;left:64%"></span><span class="pin" style="top:52%;left:48.5%"></span><span class="pin" style="top:40%;left:18%"></span><span class="pin" style="top:40%;left:79%"></span>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Essayage virtuel</p>
+        <h2 class="h1">Votre visage,<br>notre cabine.</h2>
+        <ul class="try-list">
+          <li><span>01</span><div>Activez la caméra ou importez une photo de face.</div></li>
+          <li><span>02</span><div>La monture se place et suit vos mouvements, en temps réel.</div></li>
+          <li><span>03</span><div>Changez de coloris, de modèle, capturez votre essai.</div></li>
+        </ul>
+        <div class="btns"><button class="btn light" data-try="">Lancer l'essayage</button><a class="btn ghost-light" href="collection.html">Choisir une monture</a></div>
+        <p class="tiny" style="color:#8f887d;margin-top:22px">Aucune image n'est enregistrée ni envoyée : l'analyse se fait sur votre appareil.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Collections créateurs -->
+  <section class="section tight">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="eyebrow">Créateurs</p><h2 class="h2">Les collections</h2></div><a class="link-u" href="collection.html">Toutes les montures</a></div>
+      <div class="tiles three">
+        <a class="tile reveal" href="collection.html?b=John%20Dalia"><img src="https://images.unsplash.com/photo-1536924430914-91f9e2041b83?w=1200&q=80&auto=format&fit=crop" alt="Collection John Dalia" loading="lazy"><div class="tile-txt"><h3>Collection John Dalia</h3><span class="link-u">Découvrir</span></div></a>
+        <a class="tile reveal" href="collection.html?b=T%20HENRI"><img src="https://images.unsplash.com/photo-1659658380249-870dbe4b0bba?w=1200&q=80&auto=format&fit=crop" alt="Collection T Henri" loading="lazy"><div class="tile-txt"><h3>Collection T Henri</h3><span class="link-u">Découvrir</span></div></a>
+        <a class="tile reveal" href="collection.html?b=Thierry%20Lasry"><img src="https://images.unsplash.com/photo-1517337775-e6af8213da96?w=1200&q=80&auto=format&fit=crop" alt="Collection Thierry Lasry" loading="lazy"><div class="tile-txt"><h3>Collection Thierry Lasry</h3><span class="link-u">Découvrir</span></div></a>
+      </div>
+      <div class="all-brands reveal">
+        <div class="ab-head"><p class="eyebrow" style="margin:0">Toutes les maisons</p><a class="btn sm ghost" href="collection.html" id="ab-count">Tout voir</a></div>
+        <div class="ab-grid" id="ab-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formes -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="eyebrow">Trouver sa forme</p><h2 class="h2">Par silhouette</h2></div><a class="link-u" href="collection.html">Toutes les montures</a></div>
+      <div class="shapes reveal" id="shapes"></div>
+    </div>
+  </section>
+
+  <!-- Manifeste -->
+  <section class="section beige">
+    <div class="container manifesto reveal">
+      <img class="mono" src="assets/img/monogram-black.png" alt="">
+      <p class="q">« Une monture ne se choisit pas, elle se révèle. Nous prenons le temps de l'ajuster, au millimètre, pour qu'elle devienne la vôtre. »</p>
+      <p class="eyebrow" style="margin:0">L'équipe Optical Corner</p>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="eyebrow">Services</p><h2 class="h2">Le soin du détail.</h2></div><a class="link-u" href="rendez-vous.html">La boutique</a></div>
+      <div class="services reveal">
+        <div class="svc"><span class="n">01</span><h3>Examen de vue</h3><p>Réalisé par nos opticiens diplômés, sur rendez-vous, en 30 minutes.</p></div>
+        <div class="svc"><span class="n">02</span><h3>Verres sur mesure</h3><p>Verres progressifs et unifocaux haute définition, calculés pour vous.</p></div>
+        <div class="svc"><span class="n">03</span><h3>Ajustage à vie</h3><p>Réglage, nettoyage ultrasons et petites réparations offerts.</p></div>
+        <div class="svc"><span class="n">04</span><h3>Tiers payant</h3><p>Prise en charge directe avec la plupart des mutuelles.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Boutique -->
+  <section class="section tight" style="padding-top:0">
+    <div class="container">
+      <div class="store reveal">
+        <div class="store-art"><img src="assets/img/monogram-white.png" alt=""><p class="store-tag">Paris 8e<b>Optical Corner,<br>la maison.</b></p></div>
+        <div class="store-info">
+          <p class="eyebrow" style="margin:0">La boutique</p>
+          <h2 class="h2">Venez nous rendre visite.</h2>
+          <p class="muted" style="margin:0">12 rue du Faubourg, 75008 Paris</p>
+          <dl class="hours"><dt>Lundi</dt><dd>Fermé</dd><dt>Mardi – Vendredi</dt><dd>10h00 – 19h00</dd><dt>Samedi</dt><dd>10h00 – 19h30</dd><dt>Dimanche</dt><dd>Sur rendez-vous</dd></dl>
+          <div class="btns"><a class="btn" href="rendez-vous.html#rdv">Prendre rendez-vous</a><a class="btn ghost" href="tel:+33100000000">Appeler</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Journal -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="eyebrow">Le journal</p><h2 class="h2">Nos derniers articles</h2></div><div class="rail-nav"><button data-rail3="-1" aria-label="Précédent"></button><button data-rail3="1" aria-label="Suivant"></button></div></div>
+      <div class="rail blog-rail" id="journal"></div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="section tight paper">
+    <div class="container newsletter">
+      <div><p class="eyebrow">Le carnet</p><h2 class="h2">Nouveautés & avant-premières.</h2></div>
+      <form class="nl-form" onsubmit="event.preventDefault();this.reset();OC.toast('Merci, à très bientôt.')"><input type="email" required placeholder="Votre adresse e-mail" aria-label="Adresse e-mail"><button>S'inscrire</button></form>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/products.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
+<script>
+(function () {
+  const { $, products: P } = OC;
+  // Hero plein écran : diaporama
+  const hs = [...document.querySelectorAll("#hero .hs")], hd = $("#hs-dots");
+  hd.innerHTML = hs.map((_, k) => `<button aria-label="Diapositive ${k + 1}"><i></i></button>`).join("");
+  $("#hs-prev").innerHTML = OC.icon.arrowL; $("#hs-next").innerHTML = OC.icon.arrowR;
+  let hi = 0, ht;
+  const go = (n) => {
+    hi = (n + hs.length) % hs.length;
+    hs.forEach((el, k) => { el.classList.toggle("on", k === hi); el.setAttribute("aria-hidden", k !== hi); });
+    [...hd.children].forEach((d, k) => { d.classList.remove("on"); void d.offsetWidth; d.classList.toggle("on", k === hi); });
+    $("#hs-count").textContent = String(hi + 1).padStart(2, "0") + " / " + String(hs.length).padStart(2, "0");
+    clearTimeout(ht); ht = setTimeout(() => go(hi + 1), 6500);
+  };
+  hd.onclick = (e) => { const b = e.target.closest("button"); if (b) go([...hd.children].indexOf(b)); };
+  $("#hs-prev").onclick = () => go(hi - 1); $("#hs-next").onclick = () => go(hi + 1);
+  let tx = null; const hero = $("#hero");
+  hero.addEventListener("touchstart", (e) => (tx = e.touches[0].clientX), { passive: true });
+  hero.addEventListener("touchend", (e) => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(hi + (d < 0 ? 1 : -1)); tx = null; });
+  go(0);
+
+  // Marquee des maisons
+  const mq = OC.brands.filter(b => OC.LOGOS[b]).map(b => `<a href="${OC.url({ b })}" aria-label="${OC.esc(OC.brandLabel(b))}">${OC.logo(b)}</a>`).join("");
+  $("#marquee").innerHTML = mq + mq;
+
+  // Univers
+  const o = P.find(p => p.b === "Saint Laurent" && p.cat === "optique") || P[3];
+  const s = P.find(p => p.cat === "solaire" && p.b === "CELINE") || P.find(p => p.cat === "solaire");
+  $("#uni-opt").src = OC.img(o.colors[0].i[0], 1000);
+  $("#uni-sol").src = OC.img(s.colors[0].i[0], 1000);
+
+  // Rail iconiques
+  const tops = P.filter(p => p.top);
+  const seen = new Set(); const rail = tops.filter(p => !seen.has(p.b) && seen.add(p.b)).slice(0, 12);
+  $("#rail").innerHTML = rail.map(p => OC.card(p)).join("");
+  const navB = document.querySelectorAll("[data-rail]");
+  navB[0].innerHTML = OC.icon.arrowL; navB[1].innerHTML = OC.icon.arrowR;
+  navB.forEach(b => b.onclick = () => { const r = $("#rail"); r.scrollBy({ left: r.clientWidth * 0.75 * +b.dataset.rail, behavior: "smooth" }); });
+
+
+  // Sélection solaire
+  const solSeen = new Set();
+  $("#rail-sol").innerHTML = P.filter(p => p.cat === "solaire" && !solSeen.has(p.b) && solSeen.add(p.b)).slice(0, 12).map(p => OC.card(p)).join("");
+
+  // Toutes les maisons (logos)
+  const withLogo = OC.brands.filter(b => OC.LOGOS[b]);
+  $("#ab-grid").innerHTML = withLogo.slice(0, 12).map(b => `<a href="${OC.url({ b })}">${OC.logo(b)}</a>`).join("");
+  $("#ab-count").textContent = `+${OC.brands.length} maisons — Tout voir`;
+
+  // Journal
+  const art = (b, cat, title, date, read) => ({ p: P.find(x => x.b === b && x.cat === cat) || P.find(x => x.b === b), b, title, date, read });
+  const posts = [
+    art("John Dalia", "solaire", "John Dalia, l'excellence de la lunette parisienne", "4 décembre 2026", "Journal des maisons"),
+    art("Fred", "optique", "Force 10 : quand la joaillerie Fred dessine le regard", "21 novembre 2026", "Haute lunetterie"),
+    art("Thierry Lasry", "solaire", "Thierry Lasry, l'audace des années 80 réinventée", "7 novembre 2026", "Créateurs"),
+    art("DIOR", "optique", "Comment choisir sa monture selon la forme de son visage", "24 octobre 2026", "Conseils d'opticien"),
+    art("Masunaga", "optique", "Titane japonais : pourquoi Masunaga fait référence", "10 octobre 2026", "Savoir-faire"),
+    art("T HENRI", "solaire", "T Henri, des solaires taillées comme des pièces d'auto de collection", "26 septembre 2026", "Créateurs"),
+  ].filter(x => x.p);
+  $("#journal").innerHTML = posts.map(x => `<a class="post" href="${OC.url({ b: x.b })}">
+      <div class="post-img"><img src="${OC.img(x.p.colors[0].i[0], 800)}" alt="" loading="lazy"><span class="post-tag">${x.read}</span></div>
+      <h3>${OC.esc(x.title)}</h3><p class="small muted">Optical Corner · ${x.date}</p></a>`).join("");
+
+  const railBtn = (attr, sel) => document.querySelectorAll(`[${attr}]`).forEach(b => { b.innerHTML = +b.getAttribute(attr) < 0 ? OC.icon.arrowL : OC.icon.arrowR; b.onclick = () => { const r = $(sel); r.scrollBy({ left: r.clientWidth * 0.75 * +b.getAttribute(attr), behavior: "smooth" }); }; });
+  railBtn("data-rail2", "#rail-sol"); railBtn("data-rail3", "#journal");
+
+  // Formes
+  $("#shapes").innerHTML = OC.SHAPES.map(f => `<a class="shape" href="${OC.url({ f })}">${OC.shapeSVG(f)}<span>${f}</span></a>`).join("");
+})();
+</script>
+</body>
+</html>
